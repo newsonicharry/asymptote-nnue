@@ -24,6 +24,7 @@ use crate::hash::*;
 use crate::history::*;
 use crate::movegen::*;
 use crate::movepick::*;
+use crate::nnue::NNUE;
 use crate::position::*;
 use crate::repetitions::Repetitions;
 use crate::search_controller::PersistentOptions;
@@ -61,6 +62,7 @@ pub struct Search<'a> {
     history: History,
     last_best_reply: [[SquareMap<Option<Move>>; 6]; 2],
     eval: Eval,
+    nnue: NNUE,
     hasher: Hasher,
     tt: &'a TT,
     repetitions: Repetitions,
@@ -117,6 +119,9 @@ impl<'a> Search<'a> {
             }
         }
 
+        let mut nnue = NNUE::default();
+        nnue.new(&position);
+        println!("curr eval {}", nnue.evaluate(position.white_to_move));
         Search {
             id: 0,
             position: position.clone(),
@@ -125,6 +130,7 @@ impl<'a> Search<'a> {
             history: History::default(),
             last_best_reply: Default::default(),
             eval: Eval::from(&position),
+            nnue,
             hasher,
             tt,
             repetitions,
@@ -395,7 +401,8 @@ impl<'a> Search<'a> {
         }
 
         if ply == MAX_PLY {
-            return Some(self.eval.score(&self.position, self.hasher.get_pawn_hash()));
+            return Some(self.nnue.evaluate(self.position.white_to_move));
+            // return Some(self.eval.score(&self.position, self.hasher.get_pawn_hash()));
         }
 
         let has_excluded_move = self.stack[ply as usize].exclude_move.is_some();
@@ -504,7 +511,8 @@ impl<'a> Search<'a> {
         }
 
         if eval.is_none() && !is_pv {
-            eval = Some(self.eval.score(&self.position, self.hasher.get_pawn_hash()));
+            eval = Some(self.nnue.evaluate(self.position.white_to_move));
+            // eval = Some(self.eval.score(&self.position, self.hasher.get_pawn_hash()));
         }
 
         let previous_move = self.stack[ply as usize - 1].current_move;
@@ -927,7 +935,8 @@ impl<'a> Search<'a> {
         }
 
         if ply == MAX_PLY {
-            return Some(self.eval.score(&self.position, self.hasher.get_pawn_hash()));
+            return Some(self.nnue.evaluate(self.position.white_to_move));
+            // return Some(self.eval.score(&self.position, self.hasher.get_pawn_hash()));
         }
 
         self.visited_nodes += 1;
@@ -939,7 +948,8 @@ impl<'a> Search<'a> {
             // Don't do any cutoffs or prunings when in check.
             None
         } else {
-            let e = self.eval.score(&self.position, self.hasher.get_pawn_hash());
+            // let e = self.eval.score(&self.position, self.hasher.get_pawn_hash());
+            let e = self.nnue.evaluate(self.position.white_to_move);
             if e >= beta {
                 return Some(e);
             }
@@ -1305,6 +1315,8 @@ impl<'a> Search<'a> {
         if let Some(mov) = mov {
             self.hasher.make_move(&self.position, mov);
             self.eval.make_move(mov, white_move);
+            self.nnue.make_move(&mov, &self.position);
+            // self.nnue.new(&self.position);
             self.position.make_move(mov);
         } else {
             self.hasher.make_nullmove(&self.position);
@@ -1330,6 +1342,8 @@ impl<'a> Search<'a> {
 
         if let Some(mov) = mov {
             self.eval.unmake_move(mov, white_move);
+            self.nnue.undo_move();
+            // self.nnue.new(&self.position);
             self.position.unmake_move(mov, irreversible);
             self.hasher.set(prev_ply.hash, prev_ply.pawn_hash);
         } else {

@@ -245,11 +245,19 @@ impl From<u8> for Square {
 }
 
 pub const SQUARE_A1: Square = Square(0);
+pub const SQUARE_C1: Square = Square(2);
 pub const SQUARE_E1: Square = Square(4);
 pub const SQUARE_H1: Square = Square(7);
+pub const SQUARE_G1: Square = Square(6);
+pub const SQUARE_F1: Square = Square(5);
+pub const SQUARE_D1: Square = Square(3);
+pub const SQUARE_D8: Square = Square(59);
+pub const SQUARE_F8: Square = Square(61);
 pub const SQUARE_A8: Square = Square(56);
 pub const SQUARE_E8: Square = Square(60);
 pub const SQUARE_H8: Square = Square(63);
+pub const SQUARE_G8: Square = Square(62);
+pub const SQUARE_C8: Square = Square(58);
 
 // =========================================================
 // SquareIterator impls

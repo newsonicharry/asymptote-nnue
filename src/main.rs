@@ -33,6 +33,7 @@ mod history;
 mod magic;
 mod movegen;
 mod movepick;
+mod nnue;
 pub mod position;
 mod rand;
 mod repetitions;
