@@ -1,4 +1,12 @@
 # Asymptote
+
+## Modifications
+This engine uses my own NNUE contributing to an approximate 350 elo gain compared to the original.
+
+This was for the sake of testing my own engine, independently confirming a huge elo loss in my own search function, a loss of a minimum of 300 elo, though likely much more.
+
+## Original README.md
+
 Asymptote is a UCI (Universal Chess Interface) chess engine. Currently it does not implement the complete UCI specification, e.g. pondering is currently not supported.
 
 Asymptote does not include a graphical user interface. You need a UCI-compliant GUI like Cutechess or Arena to play against Asymptote.
